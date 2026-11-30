@@ -9,6 +9,7 @@
     {
       "name": "template",
       "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
         "CMAKE_COMPILE_WARNING_AS_ERROR": false
       }
@@ -16,6 +17,9 @@
     {
       "name": "ci-template",
       "hidden": true,
+      "inherits": [
+        "template"
+      ],
       "environment": {
         "CI": "true"
       },
@@ -67,7 +71,6 @@
       "inherits": [
         "template"
       ],
-      "binaryDir": "${sourceDir}/build_macos",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -99,7 +102,6 @@
       ],
       "displayName": "macOS Native TSan",
       "description": "Native macOS Debug tests with ThreadSanitizer",
-      "binaryDir": "${sourceDir}/build_macos_tsan",
       "cacheVariables": {
         "BUILD_TESTING": true,
         "ATK_TEST_SANITIZER": "thread"
@@ -112,7 +114,6 @@
       "inherits": [
         "template"
       ],
-      "binaryDir": "${sourceDir}/build_x64",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -143,7 +144,6 @@
       "inherits": [
         "template"
       ],
-      "binaryDir": "${sourceDir}/build_arm64",
       "condition": {
         "type": "equals",
         "rhs": "Windows",
@@ -174,7 +174,6 @@
       "inherits": [
         "ubuntu-cross-compile-template"
       ],
-      "binaryDir": "${sourceDir}/build_x86_64",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "/usr/bin/gcc",
         "CMAKE_CXX_COMPILER": "/usr/bin/g++"
@@ -187,7 +186,6 @@
       ],
       "displayName": "Ubuntu x86_64 Debug",
       "description": "Local debug build for Ubuntu x86_64",
-      "binaryDir": "${sourceDir}/build_x86_64_debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
       }
@@ -208,7 +206,6 @@
       "inherits": [
         "ubuntu-cross-compile-template"
       ],
-      "binaryDir": "${sourceDir}/build_arm64",
       "toolchainFile": "${sourceDir}/cmake/linux/aarch64-toolchain.cmake",
       "cacheVariables": {
         "CMAKE_INSTALL_LIBDIR": "lib/aarch64-linux-gnu",
@@ -236,7 +233,6 @@
       ],
       "displayName": "Ubuntu x86_64 ASan UBSan LSan",
       "description": "Linux Clang Debug tests with Address, UndefinedBehavior, and Leak Sanitizers",
-      "binaryDir": "${sourceDir}/build_x86_64_asan_ubsan_lsan",
       "cacheVariables": {
         "BUILD_TESTING": true,
         "ATK_TEST_SANITIZER": "address-undefined-leak"
@@ -250,7 +246,6 @@
       ],
       "displayName": "Ubuntu x86_64 TSan",
       "description": "Linux Clang Debug tests with ThreadSanitizer",
-      "binaryDir": "${sourceDir}/build_x86_64_tsan",
       "cacheVariables": {
         "BUILD_TESTING": true,
         "ATK_TEST_SANITIZER": "thread"
@@ -264,7 +259,6 @@
       ],
       "displayName": "Ubuntu x86_64 RTSan",
       "description": "Linux Clang Debug tests with RealtimeSanitizer",
-      "binaryDir": "${sourceDir}/build_x86_64_rtsan",
       "cacheVariables": {
         "BUILD_TESTING": true,
         "ATK_TEST_SANITIZER": "realtime"

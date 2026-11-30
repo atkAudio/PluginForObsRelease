@@ -245,7 +245,7 @@ void HoldPeak(PeakHold* peak, double value, double timeSeconds, double holdSecon
 //                demand = input needed now + dip of the level below its recent mean (an early read)
 //                reader reserve = held peak demand
 //                target = reader reserve + writer reserve + safety
-//                PI on level - target, clamped; gross excess is dropped with a fade
+//                PI on level - target, clamped; while running, surplus drains by resampling
 //   Shortages render what is buffered with a fade-out and hold the rest; the late delivery raises the
 //   writer reserve by the time the reader waited, so the controller never mistakes it for drift.
 //
@@ -271,7 +271,9 @@ public:
         double reserveHoldSeconds{60.0};
         double reserveReleaseRate{500.0e-6};
         double safetySeconds{0.0005};
-        double readerStallPeriods{4.0};
+        // A read later than this many periods resets. Five keep a reader that misses three OBS audio ticks
+        // and resumes with some jitter below the reset threshold.
+        double readerStallPeriods{5.0};
         int fadeFrames{32};
     };
 
@@ -299,7 +301,6 @@ public:
         uint64_t underruns{0};
         uint64_t overflows{0};
         uint64_t recoveries{0};
-        uint64_t drops{0};
         uint64_t staleReaderResets{0};
         uint64_t writerStalls{0};
     };

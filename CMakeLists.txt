@@ -5,14 +5,6 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/common/bootstrap.cmake")
 
 project(${_name} VERSION ${_version})
 
-# Keep FetchContent downloads and source trees under the repository's _deps directory.
-set(FETCHCONTENT_BASE_DIR
-    "${CMAKE_SOURCE_DIR}/_deps"
-    CACHE PATH
-    "Directory for FetchContent downloads and source trees"
-    FORCE
-)
-
 # Set default build type to RelWithDebInfo
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE

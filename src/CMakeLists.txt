@@ -18,17 +18,17 @@ target_include_directories(
 # Always use JUCE modules only (no helper tools)
 set(JUCE_MODULES_ONLY ON CACHE BOOL "Only build JUCE modules" FORCE)
 
-# Keep each pinned JUCE version in its own reusable checkout.
+# Share one checkout per pinned JUCE version across presets; build output stays in each preset's binary dir.
 set(_juce_version 9.0.6)
-set(_juce_base_dir "${CMAKE_SOURCE_DIR}/_deps/juce-${_juce_version}")
-set(_juce_source_dir "${_juce_base_dir}/juce-src")
-set(FETCHCONTENT_BASE_DIR "${_juce_base_dir}")
+set(_juce_source_dir "${CMAKE_SOURCE_DIR}/_deps/juce-${_juce_version}/juce-src")
 if(EXISTS "${_juce_source_dir}/CMakeLists.txt")
     set(FETCHCONTENT_SOURCE_DIR_JUCE "${_juce_source_dir}" CACHE PATH "Source directory for JUCE" FORCE)
     message(STATUS "Using existing JUCE checkout at ${FETCHCONTENT_SOURCE_DIR_JUCE}")
 else()
     unset(FETCHCONTENT_SOURCE_DIR_JUCE CACHE)
     unset(FETCHCONTENT_SOURCE_DIR_JUCE)
+    # A subbuild left from an earlier download would skip the clone into the missing shared checkout.
+    file(REMOVE_RECURSE "${CMAKE_BINARY_DIR}/_deps/juce-subbuild")
 endif()
 
 include(FetchContent)
@@ -38,6 +38,8 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
     GIT_TAG ${_juce_version}
     GIT_SHALLOW TRUE
+    SOURCE_DIR
+    "${_juce_source_dir}"
 )
 FetchContent_MakeAvailable(juce)
 

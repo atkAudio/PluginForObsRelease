@@ -11,7 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../.github/scripts/linux-docker-helpers.s
 export CONTAINER_ARCH=amd64
 export CI=true
 preset="ubuntu-x86_64-${mode}"
-build_dir="build_x86_64_${mode//-/_}"
+build_dir="build/${preset}"
 if ! docker image inspect "$(builder_image)" >/dev/null 2>&1; then
     ubuntu_version="${UBUNTU_VERSION:-}"
     if [[ -z "${ubuntu_version}" ]]; then

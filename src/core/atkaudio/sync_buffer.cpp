@@ -6,7 +6,6 @@ namespace
 constexpr double TIMELINE_BANDWIDTH_HZ = 0.1;
 // About 1.7 cents: covers real clock mismatch with headroom while staying inaudible.
 constexpr double MAX_CORRECTION = 1000.0e-6;
-constexpr double DROP_MINIMUM_SECONDS = 0.02;
 // An early read is a one-read event; a mean over a few reads keeps the controller's own ramps out of it.
 constexpr double DIP_MEAN_READS = 8.0;
 constexpr double PEAK_RENEWAL_FRACTION = 0.9;
@@ -191,8 +190,6 @@ struct SyncBuffer::StatsLogger : juce::Timer
             << state.overflows
             << " rec="
             << state.recoveries
-            << " drop="
-            << state.drops
             << " stall="
             << state.writerStalls
             << " rst="
@@ -670,27 +667,9 @@ bool SyncBuffer::render(float* const* dest, int channels, int frames, double tim
 
     int consumed = renderFrames(dest, channels, frames, ratio, need);
     FadeIn(dest, channels, frames, tuning.fadeFrames, &fadePosition);
-    double excess = level - target;
-    if (excess > std::max(target, DROP_MINIMUM_SECONDS * writer.rate))
-    {
-        // Far more than the reserve needs: skip it in one faded step instead of resampling for seconds.
-        int dropped = static_cast<int>(std::min(excess, static_cast<double>(available - consumed)));
-        FadeOut(dest, channels, frames, tuning.fadeFrames);
-        fifo.advanceRead(consumed + dropped);
-        consumedFrames += consumed + dropped;
-        meanLevel = dipLevel - dropped;
-        for (auto& interpolator : interpolators)
-            interpolator.reset();
-        fadePosition = 0;
-        diagnostics.filteredErrorFrames = 0.0;
-        ++diagnostics.drops;
-    }
-    else
-    {
-        fifo.advanceRead(consumed);
-        consumedFrames += consumed;
-        updateCorrection(excess, frames / reader.rate, learnDrift);
-    }
+    fifo.advanceRead(consumed);
+    consumedFrames += consumed;
+    updateCorrection(level - target, frames / reader.rate, learnDrift);
     compensation.store(diagnostics.correction, std::memory_order_relaxed);
     return true;
 }
