@@ -19,7 +19,7 @@ target_include_directories(
 set(JUCE_MODULES_ONLY ON CACHE BOOL "Only build JUCE modules" FORCE)
 
 # Share one checkout per pinned JUCE version across presets; build output stays in each preset's binary dir.
-set(_juce_version 9.0.6)
+set(_juce_version 9.0.7)
 set(_juce_source_dir "${CMAKE_SOURCE_DIR}/_deps/juce-${_juce_version}/juce-src")
 if(EXISTS "${_juce_source_dir}/CMakeLists.txt")
     set(FETCHCONTENT_SOURCE_DIR_JUCE "${_juce_source_dir}" CACHE PATH "Source directory for JUCE" FORCE)

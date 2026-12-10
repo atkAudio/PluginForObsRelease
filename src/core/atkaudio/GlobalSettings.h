@@ -13,6 +13,10 @@ void shutdown();
 bool isLoggingEnabled();
 void setLoggingEnabled(bool enabled);
 
+// Keep floating PluginHost docks visible when OBS is minimised and above other apps.
+bool isPluginHostDockOnTopEnabled();
+void setPluginHostDockOnTopEnabled(bool enabled);
+
 std::vector<atk::MidiControlMapping> getMidiControlMappings();
 void setMidiControlMappings(const std::vector<atk::MidiControlMapping>& mappings);
 

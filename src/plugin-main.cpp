@@ -8,6 +8,7 @@ It is distributed under the AGPLv3 license. See the LICENSE file for details.
 #include "core/atkaudio/About.h"
 #include "core/atkaudio/DeviceIo2/DeviceIo2ObsControl.h"
 #include "core/atkaudio/GlobalSettings.h"
+#include "core/atkaudio/PluginHost/UI/DockOnTop.h"
 #include "core/atkaudio/Logging.h"
 #include "core/atkaudio/midi_control/midi_control_controller.h"
 #include "core/atkaudio/midi_control/midi_control_dialog.h"
@@ -150,11 +151,7 @@ void openGlobalSettingsDialog(void* private_data)
 
     QVBoxLayout layout(&dialog);
 
-    QLabel title("atkAudio");
-    title.setStyleSheet("font-weight: bold;");
-    layout.addWidget(&title);
-
-    QLabel settingsHeading("Settings");
+    QLabel settingsHeading("atkAudio Plugin Settings");
     settingsHeading.setStyleSheet("font-weight: bold;");
     layout.addWidget(&settingsHeading);
 
@@ -168,6 +165,28 @@ void openGlobalSettingsDialog(void* private_data)
         {
             atk::settings::setLoggingEnabled(loggingEnabled);
             blog(LOG_INFO, "[atkAudio][SETTINGS] logging %s", loggingEnabled ? "enabled" : "disabled");
+        }
+    );
+
+    QCheckBox pluginHostOnTopCheckBox("Keep floating PluginHost windows on top");
+    pluginHostOnTopCheckBox.setToolTip(
+        "Floating PluginHost windows stay above other apps and stay visible when OBS is minimised."
+    );
+    pluginHostOnTopCheckBox.setChecked(atk::settings::isPluginHostDockOnTopEnabled());
+    if (!atk::isDockOnTopSupported())
+    {
+        pluginHostOnTopCheckBox.setChecked(false);
+        pluginHostOnTopCheckBox.setEnabled(false);
+        pluginHostOnTopCheckBox.setToolTip("Not available on Linux yet.");
+    }
+    layout.addWidget(&pluginHostOnTopCheckBox);
+    QObject::connect(
+        &pluginHostOnTopCheckBox,
+        &QCheckBox::toggled,
+        [parent](bool onTop)
+        {
+            atk::settings::setPluginHostDockOnTopEnabled(onTop);
+            atk::applyDockOnTopToAll(qobject_cast<QMainWindow*>(parent), onTop);
         }
     );
 

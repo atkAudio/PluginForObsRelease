@@ -8,7 +8,9 @@
 #include <chrono>
 #include <memory>
 
+#include "UI/DockOnTop.h"
 #include "UI/QtDockWidget.h"
+#include <atkaudio/GlobalSettings.h>
 #include <obs-frontend-api.h>
 #include <obs-module.h>
 #include <QtCore>
@@ -622,17 +624,21 @@ struct atk::PluginHost::Impl : public juce::AsyncUpdater
 
         // Initialize current state from the dock
         updateDockState();
+        applyDockOnTopIfEnabled(dock);
 
-        // Track any state changes from the dock widget
+        // Track any state changes from the dock widget. Floating the dock again resets its window flags and
+        // transient parent, and OBS can restore them on show, so the on-top setting is re-applied on both.
         dockVisibilityConnection = QObject::connect(
             dock,
             &QDockWidget::visibilityChanged,
             qtWidget,
-            [this](bool)
+            [this, dock](bool visible)
             {
                 if (shuttingDown.load(std::memory_order_acquire))
                     return;
                 updateDockState();
+                if (visible)
+                    applyDockOnTopIfEnabled(dock);
             }
         );
 
@@ -640,15 +646,25 @@ struct atk::PluginHost::Impl : public juce::AsyncUpdater
             dock,
             &QDockWidget::topLevelChanged,
             qtWidget,
-            [this](bool)
+            [this, dock](bool floating)
             {
                 if (shuttingDown.load(std::memory_order_acquire))
                     return;
                 updateDockState();
+                if (floating)
+                    applyDockOnTopIfEnabled(dock);
             }
         );
 
         dockSignalsConnected = true;
+    }
+
+    // When the global setting is off, OBS's default for the dock is left untouched; turning the setting off
+    // restores every dock through atk::applyDockOnTopToAll().
+    static void applyDockOnTopIfEnabled(QDockWidget* dock)
+    {
+        if (atk::settings::isPluginHostDockOnTopEnabled())
+            atk::applyDockOnTop(dock, true);
     }
 
     void disconnectDockSignals()
@@ -688,7 +704,7 @@ struct atk::PluginHost::Impl : public juce::AsyncUpdater
         if (id.empty())
             return;
 
-        dockIdStorage = "atkaudio_pluginhost_" + id;
+        dockIdStorage = atk::pluginHostDockIdPrefix + id;
     }
 
     void setParentSourceUuid(const juce::String& sourceUuid)

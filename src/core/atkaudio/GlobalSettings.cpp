@@ -13,6 +13,7 @@
 namespace
 {
 constexpr const char* kLoggingEnabledKey = "global.logging.enabled";
+constexpr const char* kPluginHostDockOnTopEnabledKey = "global.pluginhost.dock_on_top_enabled";
 constexpr const char* kMidiControlMappingsKey = "global.midi_control.mappings";
 constexpr const char* kMidiControlSubscriptionsKey = "global.midi_control.io_subscriptions";
 constexpr const char* kMidiControlDelayedFeedbackOutputEnabledKey =
@@ -55,6 +56,7 @@ std::mutex g_settingsMutex;
 std::unique_ptr<juce::PropertiesFile> g_settingsFile;
 SettingsLifecycleState g_settingsLifecycleState = SettingsLifecycleState::idle;
 bool g_loggingEnabled = false;
+bool g_pluginHostDockOnTopEnabled = false;
 std::vector<atk::MidiControlMapping> g_midiObsMappings;
 atk::MidiClientState g_midiObsSubscriptions;
 bool g_midiObsDelayedFeedbackOutputEnabled = true;
@@ -260,6 +262,7 @@ void ensureSettingsLoaded()
     g_settingsFile = std::make_unique<juce::PropertiesFile>(atk::getSettingsFile("atkAudio Plugin for OBS"), options);
 
     g_loggingEnabled = g_settingsFile->getBoolValue(kLoggingEnabledKey, false);
+    g_pluginHostDockOnTopEnabled = g_settingsFile->getBoolValue(kPluginHostDockOnTopEnabledKey, false);
 
     auto midiObsMappingData = g_settingsFile->getValue(kMidiControlMappingsKey);
     if (!atk::deserializeMidiControlMappings(midiObsMappingData, g_midiObsMappings))
@@ -827,6 +830,32 @@ void atk::settings::setRestoreMidiControlLastTouchedDock(bool enabled)
     if (g_settingsFile != nullptr)
     {
         g_settingsFile->setValue(kMidiControlLastTouchedDockRestoreKey, g_restoreMidiControlLastTouchedDock);
+        g_settingsFile->saveIfNeeded();
+    }
+}
+
+bool atk::settings::isPluginHostDockOnTopEnabled()
+{
+    std::lock_guard<std::mutex> lock(g_settingsMutex);
+
+    ensureSettingsLoaded();
+    return g_pluginHostDockOnTopEnabled;
+}
+
+void atk::settings::setPluginHostDockOnTopEnabled(bool enabled)
+{
+    std::lock_guard<std::mutex> lock(g_settingsMutex);
+
+    g_pluginHostDockOnTopEnabled = enabled;
+
+    if (g_settingsLifecycleState == SettingsLifecycleState::shutdown)
+        return;
+
+    ensureSettingsLoaded();
+
+    if (g_settingsFile != nullptr)
+    {
+        g_settingsFile->setValue(kPluginHostDockOnTopEnabledKey, g_pluginHostDockOnTopEnabled);
         g_settingsFile->saveIfNeeded();
     }
 }
